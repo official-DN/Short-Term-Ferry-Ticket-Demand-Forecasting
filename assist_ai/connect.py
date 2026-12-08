@@ -33,31 +33,19 @@ load_dotenv(dotenv_path=ENV_PATH, override=False)
 
 
 # CONFIGURATION READER
-
-def get_config(key: str, default: str | None = None) -> str | None:
-    """
-    Read configuration in this order:
-    1. Environment variables
-    2. Streamlit Cloud Secrets
-    3. Default value
-    """
-
+def get_config(key, default=None):
+    # First check environment variables
     value = os.getenv(key)
 
-    if value and value.strip():
-        return value.strip()
+    if value:
+        return value
 
+    # Then check Streamlit Cloud Secrets
     try:
-        value = st.secrets.get(key)
-
-        if value is not None and str(value).strip():
-            return str(value).strip()
-
+        value = st.secrets.get(key, default)
+        return value
     except Exception:
-        # Streamlit Secrets may not exist during local execution.
-        pass
-
-    return default
+        return default
 
 
 # CUSTOM EXCEPTION
